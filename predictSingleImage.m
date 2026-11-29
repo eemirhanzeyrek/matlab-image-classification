@@ -6,11 +6,11 @@ if isequal(fileName, 0)
 end
 
 imagePath = fullfile(filePath, fileName);
-a = imread(imagePath);
-a = imresize(a, [227 227]);
+img = imread(imagePath);
+img = imresize(img, [227, 227]);
 
-[out, score] = classify(net, a);
+[out, score] = classify(net, img);
 
 figure;
-imshow(a);
+imshow(img);
 title(string(out));
