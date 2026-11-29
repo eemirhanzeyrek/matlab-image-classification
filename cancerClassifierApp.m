@@ -1,4 +1,4 @@
-function myGUI
+function cancerClassifierApp
 
     screenSize = get(0, 'ScreenSize');
     windowWidth = 600;
@@ -9,10 +9,10 @@ function myGUI
 
     hButtonGroup = uibuttongroup('Parent', hFig, 'Position', [0.02, 0.1, 0.3, 0.8]);
 
-    hRadiobutton1 = uicontrol(hButtonGroup, 'Style', 'radiobutton', 'String', 'Cancer Recognition', ...
+    hRadiobutton1 = uicontrol(hButtonGroup, 'Style', 'radiobutton', 'String', 'Custom CNN', ...
                               'Position', [10, 200, 150, 30], 'Value', 1);
     
-    hRadiobutton2 = uicontrol(hButtonGroup, 'Style', 'radiobutton', 'String', 'Transfer Learning', ...
+    hRadiobutton2 = uicontrol(hButtonGroup, 'Style', 'radiobutton', 'String', 'AlexNet Transfer', ...
                               'Position', [10, 170, 150, 30]);
 
     hButton = uicontrol('Parent', hFig, 'Style', 'pushbutton', 'String', 'Select Image', ...
@@ -21,11 +21,11 @@ function myGUI
     hAxes = axes('Parent', hFig, 'Position', [0.4, 0.1, 0.55, 0.8]);
 
     try
-        loadedData = load('trainedNetwork_cancerRecognition.mat', 'net'); 
-        netRecognition = loadedData.net;
+        loadedData = load('customCnnModel.mat', 'net'); 
+        netCustomCnn = loadedData.net;
         
-        loadedData = load('trainedNetwork_cancerTransfer.mat', 'net'); 
-        netTransfer = loadedData.net;
+        loadedData = load('alexNetTransferModel.mat', 'net'); 
+        netAlexNetTransfer = loadedData.net;
     catch
         error('An error occurred while loading trained models.');
     end
@@ -43,9 +43,9 @@ function myGUI
         img = imresize(img, [227, 227]);
 
         if get(hRadiobutton1, 'Value') 
-            [out, ~] = classify(netRecognition, img);
+            [out, ~] = classify(netCustomCnn, img);
         elseif get(hRadiobutton2, 'Value') 
-            [out, ~] = classify(netTransfer, img);
+            [out, ~] = classify(netAlexNetTransfer, img);
         else
             disp('Invalid model selection.');
             return;
