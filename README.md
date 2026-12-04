@@ -1,4 +1,4 @@
-# Classification App with MATLAB
+# MATLAB Image Classification
 
 ![MATLAB Image Classification](banner.jpg)
 
