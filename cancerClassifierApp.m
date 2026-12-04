@@ -20,14 +20,30 @@ function cancerClassifierApp
                      
     hAxes = axes('Parent', hFig, 'Position', [0.4, 0.1, 0.55, 0.8]);
 
+    netCustomCnn = [];
+    netAlexNetTransfer = [];
+
     try
-        loadedData = load('customCnnModel.mat', 'net'); 
+        loadedData = load('customCnnModel.mat', 'net');
         netCustomCnn = loadedData.net;
-        
-        loadedData = load('alexNetTransferModel.mat', 'net'); 
+    catch ME
+        warning('Custom CNN model could not be loaded: %s', ME.message);
+        set(hRadiobutton1, 'Enable', 'off', 'Value', 0);
+    end
+
+    try
+        loadedData = load('alexNetTransferModel.mat', 'net');
         netAlexNetTransfer = loadedData.net;
-    catch
-        error('An error occurred while loading trained models.');
+    catch ME
+        warning('AlexNet Transfer model could not be loaded: %s', ME.message);
+        set(hRadiobutton2, 'Enable', 'off', 'Value', 0);
+    end
+
+    if isempty(netCustomCnn) && isempty(netAlexNetTransfer)
+        close(hFig);
+        error('No valid trained models could be loaded. Train a model first.');
+    elseif isempty(netCustomCnn)
+        set(hRadiobutton2, 'Value', 1);
     end
 
     function selectImage(~, ~)
@@ -39,19 +55,37 @@ function cancerClassifierApp
         end
         
         imagePath = fullfile(filePath, fileName);
-        img = imread(imagePath);
-        img = imresize(img, [227, 227]);
+        rawImg = imread(imagePath);
 
-        if get(hRadiobutton1, 'Value') 
-            [out, ~] = classify(netCustomCnn, img);
-        elseif get(hRadiobutton2, 'Value') 
-            [out, ~] = classify(netAlexNetTransfer, img);
+        if get(hRadiobutton1, 'Value') && ~isempty(netCustomCnn)
+            selectedNet = netCustomCnn;
+        elseif get(hRadiobutton2, 'Value') && ~isempty(netAlexNetTransfer)
+            selectedNet = netAlexNetTransfer;
         else
             disp('Invalid model selection.');
             return;
         end
 
-        imshow(img, 'Parent', hAxes);
-        title(hAxes, out);
+        inputImg = prepareInputImage(rawImg, selectedNet.Layers(1).InputSize);
+        [out, scores] = classify(selectedNet, inputImg);
+        confidence = max(scores) * 100;
+
+        imshow(rawImg, 'Parent', hAxes);
+        title(hAxes, sprintf('%s (%.1f%%)', string(out), confidence));
+    end
+end
+
+function img = prepareInputImage(rawImg, inputSize)
+    img = imresize(rawImg, inputSize(1:2));
+
+    expectedChannels = 1;
+    if numel(inputSize) >= 3
+        expectedChannels = inputSize(3);
+    end
+
+    if expectedChannels == 1 && size(img, 3) == 3
+        img = rgb2gray(img);
+    elseif expectedChannels == 3 && size(img, 3) == 1
+        img = cat(3, img, img, img);
     end
 end

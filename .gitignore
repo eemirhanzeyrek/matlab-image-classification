@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# MATLAB autosave and backup files
+*.asv
+*.m~
+*.autosave
+
+# MATLAB build, MEX, and cache artifacts
+*.mex*
+*.slxc
+*.slx.autosave
+*.mdl.autosave
+slprj/
+sfprj/
+codegen/
+*.log
+
+# Local dataset directory (keep large datasets out of Git)
+dataSet/
+
+# Uncomment below if you prefer not to track trained model weights in Git
+# *.mat

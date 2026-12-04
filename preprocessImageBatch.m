@@ -21,6 +21,10 @@ function results = preprocessImageBatch(im)
 %--------------------------------------------------------------------------
 % Input parsing------------------------------------------------------------
 % Replace the sample below with your code----------------------------------
-imGray = rgb2gray(im);
+if size(im, 3) == 3
+    imGray = rgb2gray(im);
+else
+    imGray = im;
+end
 results = imresize(imGray, [227, 227]);
 %--------------------------------------------------------------------------
